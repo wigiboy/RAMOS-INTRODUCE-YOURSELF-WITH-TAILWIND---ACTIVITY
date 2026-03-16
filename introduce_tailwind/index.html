@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hey, I'm Wigiboy — A Personal Space</title>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+
+  <style type="text/tailwindcss">
+    :root {
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-sans: 'DM Sans', sans-serif;
+      --color-cream: #F5F0E8;
+      --color-ink: #1A1612;
+      --color-amber: #C8852A;
+      --color-rust: #9B3A2A;
+      --color-sage: #5A6E58;
+      --color-mist: #8E9BA8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-ink);
+      color: var(--color-cream);
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: var(--font-display); }
+    .font-serif   { font-family: var(--font-serif); }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.3;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up { animation: fadeUp 0.8s ease forwards; }
+    .delay-1 { animation-delay: 0.15s; opacity: 0; }
+    .delay-2 { animation-delay: 0.30s; opacity: 0; }
+    .delay-3 { animation-delay: 0.50s; opacity: 0; }
+    .delay-4 { animation-delay: 0.70s; opacity: 0; }
+
+    /* Nav underline hover */
+    .nav-link { position: relative; padding-bottom: 2px; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: 0;
+      height: 1px; width: 0;
+      background: var(--color-amber);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Card hover lift */
+    .card-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    /* Hero diagonal clip */
+    .clip-diagonal {
+      clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+    }
+
+    /* Mobile menu */
+    #mobile-menu { transition: max-height 0.4s ease, opacity 0.3s ease; }
+    #mobile-menu.closed { max-height: 0; opacity: 0; overflow: hidden; }
+    #mobile-menu.open   { max-height: 400px; opacity: 1; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!--  NAVBAR  -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background: transparent;">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+
+    <a href="#hero" class="font-display text-2xl tracking-widest text-[#C8852A] select-none">
+      WIGIBOY
+    </a>
+
+    <ul class="hidden md:flex items-center gap-8 text-sm font-light tracking-widest uppercase text-[#F5F0E8]">
+      <li><a href="#passions" class="nav-link hover:text-[#C8852A] transition-colors">Passions</a></li>
+      <li><a href="#music"    class="nav-link hover:text-[#C8852A] transition-colors">Music</a></li>
+      <li><a href="#places"   class="nav-link hover:text-[#C8852A] transition-colors">Places</a></li>
+      <li><a href="#goals"    class="nav-link hover:text-[#C8852A] transition-colors">Goals</a></li>
+      <li><a href="#bucket"   class="nav-link hover:text-[#C8852A] transition-colors">Bucket List</a></li>
+    </ul>
+
+    <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-1" aria-label="Toggle menu">
+      <span class="block w-6 h-px bg-[#F5F0E8]"></span>
+      <span class="block w-6 h-px bg-[#F5F0E8]"></span>
+      <span class="block w-4 h-px bg-[#F5F0E8]"></span>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="closed md:hidden bg-[#1A1612]/95 backdrop-blur-sm border-t border-white/10">
+    <ul class="px-6 py-4 flex flex-col gap-4 text-sm tracking-widest uppercase font-light text-[#F5F0E8]">
+      <li><a href="#passions" class="mobile-link block hover:text-[#C8852A] transition-colors">Passions</a></li>
+      <li><a href="#music"    class="mobile-link block hover:text-[#C8852A] transition-colors">Music</a></li>
+      <li><a href="#places"   class="mobile-link block hover:text-[#C8852A] transition-colors">Places</a></li>
+      <li><a href="#goals"    class="mobile-link block hover:text-[#C8852A] transition-colors">Goals</a></li>
+      <li><a href="#bucket"   class="mobile-link block hover:text-[#C8852A] transition-colors">Bucket List</a></li>
+    </ul>
+  </div>
+</nav>
+
+
+<!--  HERO  -->
+<section id="hero"
+  class="clip-diagonal relative min-h-screen flex flex-col justify-center items-center text-center px-6 pb-24 overflow-hidden"
+  style="background: radial-gradient(ellipse at 30% 50%, #3B2A1A 0%, #1A1612 60%);">
+
+  <div class="absolute top-1/4 left-10 w-64 h-64 rounded-full opacity-10"
+       style="background: radial-gradient(circle, #C8852A, transparent);"></div>
+  <div class="absolute bottom-1/3 right-10 w-96 h-96 rounded-full opacity-[0.06]"
+       style="background: radial-gradient(circle, #9B3A2A, transparent);"></div>
+
+  <div class="absolute left-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3">
+    <div class="w-px h-24 bg-[#C8852A]/40"></div>
+    <span class="font-display text-xs tracking-[0.3em] text-[#C8852A]/60 rotate-90 origin-center translate-y-8">SCROLL</span>
+  </div>
+
+  <div class="relative z-10 max-w-4xl">
+    <p class="animate-fade-up delay-1 font-display tracking-[0.5em] text-[#C8852A] text-sm mb-6">
+      WELCOME TO MY CORNER OF THE INTERNET
+    </p>
+    <h1 class="animate-fade-up delay-2 font-display text-[#F5F0E8] leading-none tracking-wider mb-4"
+        style="font-size: clamp(4rem,12vw,9rem);">
+      HEY,<br/>I'M <span style="color:#C8852A;">WIGIBOY</span>
+    </h1>
+    <p class="animate-fade-up delay-3 font-serif italic text-[#F5F0E8]/70 font-light max-w-xl mx-auto leading-relaxed mb-10"
+       style="font-size: clamp(1.2rem,3vw,1.8rem);">
+      A student still figuring out the world, with a lot of ambition, a tight budget, and a very long list of whatever.
+    </p>
+    <a href="#passions"
+       class="animate-fade-up delay-4 inline-flex items-center gap-3 text-xs tracking-[0.3em] uppercase font-medium text-[#F5F0E8] hover:text-[#C8852A] transition-colors group">
+      Get to Know Me
+      <span class="w-12 h-px bg-[#C8852A] group-hover:w-20 transition-all duration-500 inline-block"></span>
+    </a>
+  </div>
+
+  <div class="absolute bottom-10 right-8 text-right opacity-20">
+    <p class="font-display text-6xl text-[#C8852A] leading-none">01</p>
+    <p class="font-display text-xs tracking-widest text-[#F5F0E8]">ISSUE ONE</p>
+  </div>
+</section>
+
+
+<!--  PASSIONS  -->
+<section id="passions" class="py-28 px-6 max-w-6xl mx-auto">
+  <div class="reveal flex items-end gap-6 mb-16">
+    <div>
+      <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-2">CHAPTER I</p>
+      <h2 class="font-display text-[#F5F0E8] leading-none" style="font-size: clamp(3rem,7vw,5.5rem);">WHAT DRIVES ME</h2>
+    </div>
+    <div class="flex-1 h-px bg-[#F5F0E8]/10 mb-4 hidden md:block"></div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="card-lift reveal bg-[#F5F0E8]/5 border border-[#F5F0E8]/10 p-8">
+      <p class="font-display tracking-widest text-[#C8852A]/50 text-xs mb-5">01</p>
+      <h3 class="font-display text-2xl tracking-wide text-[#C8852A] mb-3">Building Things</h3>
+      <p class="font-serif text-[#F5F0E8]/70 text-lg font-light leading-relaxed">
+        There is something satisfying about writing code that solves a real problem for a real person. I want to build software that actually gets used — not just graded.
+      </p>
+    </div>
+
+    <div class="card-lift reveal bg-[#9B3A2A]/15 border border-[#9B3A2A]/30 p-8">
+      <p class="font-display tracking-widest text-[#C8852A]/50 text-xs mb-5">02</p>
+      <h3 class="font-display text-2xl tracking-wide text-[#C8852A] mb-3">Filipino Stories</h3>
+      <p class="font-serif text-[#F5F0E8]/70 text-lg font-light leading-relaxed">
+        I think the Philippines has stories worth telling on a global stage. I want to be part of the generation that tells them — through tech, through media, through anything.
+      </p>
+    </div>
+
+    <div class="card-lift reveal bg-[#5A6E58]/15 border border-[#5A6E58]/30 p-8">
+      <p class="font-display tracking-widest text-[#C8852A]/50 text-xs mb-5">03</p>
+      <h3 class="font-display text-2xl tracking-wide text-[#C8852A] mb-3">Design &amp; UX</h3>
+      <p class="font-serif text-[#F5F0E8]/70 text-lg font-light leading-relaxed">
+        I care about how things feel to use, not just whether they work. A well-designed interface is something I notice even when I am not trying to.
+      </p>
+    </div>
+
+    <div class="card-lift reveal bg-[#F5F0E8]/5 border border-[#F5F0E8]/10 p-8">
+      <p class="font-display tracking-widest text-[#C8852A]/50 text-xs mb-5">04</p>
+      <h3 class="font-display text-2xl tracking-wide text-[#C8852A] mb-3">Open Source</h3>
+      <p class="font-serif text-[#F5F0E8]/70 text-lg font-light leading-relaxed">
+        The idea that strangers around the world collaborate on software they give away freely still amazes me. I want to contribute meaningfully to that ecosystem.
+      </p>
+    </div>
+
+    <div class="card-lift reveal bg-[#F5F0E8]/5 border border-[#F5F0E8]/10 p-8">
+      <p class="font-display tracking-widest text-[#C8852A]/50 text-xs mb-5">05</p>
+      <h3 class="font-display text-2xl tracking-wide text-[#C8852A] mb-3">Reading</h3>
+      <p class="font-serif text-[#F5F0E8]/70 text-lg font-light leading-relaxed">
+        Nonfiction mostly — systems thinking, history, biographies of people who built things from nothing. I keep a running list I will never fully finish.
+      </p>
+    </div>
+
+    <div class="card-lift reveal bg-[#C8852A]/15 border border-[#C8852A]/30 p-8">
+      <p class="font-display tracking-widest text-[#C8852A]/50 text-xs mb-5">06</p>
+      <h3 class="font-display text-2xl tracking-wide text-[#C8852A] mb-3">Coffee &amp; Quiet</h3>
+      <p class="font-serif text-[#F5F0E8]/70 text-lg font-light leading-relaxed">
+        Brewed coffee from a local shop over overpriced café chains. Give me a corner seat, a good problem to think through, and I am set for hours.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!--  MUSIC  -->
+<section id="music" class="py-28 px-6"
+  style="background: linear-gradient(135deg, #1A1612 0%, #2A1F15 50%, #1A1612 100%);">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="reveal flex items-end gap-6 mb-16">
+      <div>
+        <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-2">CHAPTER II</p>
+        <h2 class="font-display text-[#F5F0E8] leading-none" style="font-size: clamp(3rem,7vw,5.5rem);">THE SOUNDTRACK</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal space-y-5">
+        <div class="flex flex-wrap gap-3">
+          <span class="border border-[#C8852A]/50 text-[#C8852A] font-display tracking-wider text-xs px-4 py-2 hover:bg-[#C8852A] hover:text-[#1A1612] transition-all cursor-default">OPM Indie</span>
+          <span class="border border-[#C8852A]/50 text-[#C8852A] font-display tracking-wider text-xs px-4 py-2 hover:bg-[#C8852A] hover:text-[#1A1612] transition-all cursor-default">Lo-fi Hip Hop</span>
+          <span class="border border-[#C8852A]/50 text-[#C8852A] font-display tracking-wider text-xs px-4 py-2 hover:bg-[#C8852A] hover:text-[#1A1612] transition-all cursor-default">Jazz</span>
+          <span class="border border-[#C8852A]/50 text-[#C8852A] font-display tracking-wider text-xs px-4 py-2 hover:bg-[#C8852A] hover:text-[#1A1612] transition-all cursor-default">Post-rock</span>
+          <span class="border border-[#C8852A]/50 text-[#C8852A] font-display tracking-wider text-xs px-4 py-2 hover:bg-[#C8852A] hover:text-[#1A1612] transition-all cursor-default">R&amp;B</span>
+          <span class="border border-[#C8852A]/50 text-[#C8852A] font-display tracking-wider text-xs px-4 py-2 hover:bg-[#C8852A] hover:text-[#1A1612] transition-all cursor-default">Alt OPM</span>
+        </div>
+      </div>
+
+      <div class="reveal bg-[#F5F0E8]/5 border border-[#F5F0E8]/10 p-8 space-y-6">
+        <p class="font-display tracking-[0.3em] text-xs text-[#C8852A]">MOOD BY CONTEXT</p>
+        <div class="space-y-4">
+          <div class="flex justify-between items-center border-b border-white/10 pb-4">
+            <div>
+              <p class="font-serif text-[#F5F0E8] text-lg">Coding at midnight</p>
+              <p class="font-sans text-sm text-[#F5F0E8]/50">Lo-fi beats · No lyrics · Steady tempo</p>
+            </div>
+          </div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4">
+            <div>
+              <p class="font-serif text-[#F5F0E8] text-lg">Commuting on a jeep</p>
+              <p class="font-sans text-sm text-[#F5F0E8]/50">OPM Indie · Anything by Ben&amp;Ben</p>
+            </div>
+          </div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4">
+            <div>
+              <p class="font-serif text-[#F5F0E8] text-lg">Reviewing before exams</p>
+              <p class="font-sans text-sm text-[#F5F0E8]/50">Post-rock · Instrumental only</p>
+            </div>
+          </div>
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="font-serif text-[#F5F0E8] text-lg">Saturday with nowhere to be</p>
+              <p class="font-sans text-sm text-[#F5F0E8]/50">Jazz · Bossa Nova · A warm speaker</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!--  DREAM PLACES  -->
+<section id="places" class="py-28 px-6 max-w-6xl mx-auto">
+  <div class="reveal flex items-end gap-6 mb-16">
+    <div>
+      <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-2">CHAPTER III</p>
+      <h2 class="font-display text-[#F5F0E8] leading-none" style="font-size: clamp(3rem,7vw,5.5rem);">DREAM PLACES</h2>
+    </div>
+    <div class="flex-1 h-px bg-[#F5F0E8]/10 mb-4 hidden md:block"></div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0.5">
+    <div class="card-lift reveal relative overflow-hidden group cursor-default"
+         style="background: linear-gradient(160deg, #2A3A28, #1A1612); min-height: 280px;">
+      <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+           style="background: linear-gradient(160deg, #3D5C3A, #1A1612);"></div>
+      <div class="relative z-10 p-8 h-full flex flex-col justify-between">
+        <span class="font-display text-6xl text-white/10 group-hover:text-white/20 transition-colors">01</span>
+        <div>
+          <h3 class="font-display text-3xl text-[#F5F0E8] mb-2">Singapore</h3>
+          <p class="font-serif italic text-[#F5F0E8]/60 text-base">The closest proof that a small nation can build itself into something world-class. I want to feel that ambition up close.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-lift reveal relative overflow-hidden group cursor-default"
+         style="background: linear-gradient(160deg, #3A2A1E, #1A1612); min-height: 280px;">
+      <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+           style="background: linear-gradient(160deg, #5C3D28, #1A1612);"></div>
+      <div class="relative z-10 p-8 h-full flex flex-col justify-between">
+        <span class="font-display text-6xl text-white/10 group-hover:text-white/20 transition-colors">02</span>
+        <div>
+          <h3 class="font-display text-3xl text-[#F5F0E8] mb-2">Tokyo, Japan</h3>
+          <p class="font-serif italic text-[#F5F0E8]/60 text-base">A city that runs with discipline and still manages to be strange and beautiful. The tech culture there is something I need to experience firsthand.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-lift reveal relative overflow-hidden group cursor-default"
+         style="background: linear-gradient(160deg, #1E2A3A, #1A1612); min-height: 280px;">
+      <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+           style="background: linear-gradient(160deg, #283A5C, #1A1612);"></div>
+      <div class="relative z-10 p-8 h-full flex flex-col justify-between">
+        <span class="font-display text-6xl text-white/10 group-hover:text-white/20 transition-colors">03</span>
+        <div>
+          <h3 class="font-display text-3xl text-[#F5F0E8] mb-2">San Francisco</h3>
+          <p class="font-serif italic text-[#F5F0E8]/60 text-base">Not to move there forever — just to attend one hackathon and feel what it is like to be near the center of it all.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-lift reveal relative overflow-hidden group cursor-default"
+         style="background: linear-gradient(160deg, #2A1E2A, #1A1612); min-height: 280px;">
+      <div class="relative z-10 p-8 h-full flex flex-col justify-between">
+        <span class="font-display text-6xl text-white/10 group-hover:text-white/20 transition-colors">04</span>
+        <div>
+          <h3 class="font-display text-3xl text-[#F5F0E8] mb-2">Sagada, PH</h3>
+          <p class="font-serif italic text-[#F5F0E8]/60 text-base">Because the best place to dream bigger is often right here at home. Cold mornings, no signal, and nothing but your own thoughts.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-lift reveal relative overflow-hidden group cursor-default"
+         style="background: linear-gradient(160deg, #2A2A1E, #1A1612); min-height: 280px;">
+      <div class="relative z-10 p-8 h-full flex flex-col justify-between">
+        <span class="font-display text-6xl text-white/10 group-hover:text-white/20 transition-colors">05</span>
+        <div>
+          <h3 class="font-display text-3xl text-[#F5F0E8] mb-2">Seoul, Korea</h3>
+          <p class="font-serif italic text-[#F5F0E8]/60 text-base">For the design, the food, the work ethic baked into every street. And the coffee shop culture I keep hearing about.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-lift reveal relative overflow-hidden group cursor-default"
+         style="background: linear-gradient(160deg, #1A1E2A, #1A1612); min-height: 280px;">
+      <div class="relative z-10 p-8 h-full flex flex-col justify-between">
+        <span class="font-display text-6xl text-white/10 group-hover:text-white/20 transition-colors">06</span>
+        <div>
+          <h3 class="font-display text-3xl text-[#F5F0E8] mb-2">Amsterdam, NL</h3>
+          <p class="font-serif italic text-[#F5F0E8]/60 text-base">Canals, bikes, and a tech scene quietly doing interesting work in Europe. On the list for when I can actually afford the flight.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!--  GOALS  -->
+<section id="goals" class="py-28 px-6"
+  style="background: linear-gradient(180deg, #1A1612, #2A1A12, #1A1612);">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="reveal flex items-end gap-6 mb-16">
+      <div>
+        <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-2">CHAPTER IV</p>
+        <h2 class="font-display text-[#F5F0E8] leading-none" style="font-size: clamp(3rem,7vw,5.5rem);">GOALS &amp;<br/>ASPIRATIONS</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+      <div class="reveal lg:col-span-3 bg-[#C8852A]/10 border-l-4 border-[#C8852A] p-10">
+        <p class="font-display tracking-[0.3em] text-xs text-[#C8852A] mb-4">CLAIMING TO BE TRUE</p>
+        <h3 class="font-serif text-3xl text-[#F5F0E8] font-light leading-snug mb-6">
+          "To build software that solves a problem Filipinos actually have — and to do it well enough that people choose it without being asked to."
+        </h3>
+        <div class="w-12 h-px bg-[#C8852A]"></div>
+      </div>
+
+      <div class="lg:col-span-2 flex flex-col gap-4">
+        <div class="reveal flex items-start gap-4 p-5 bg-white/5 border border-white/10">
+          <span class="font-display text-[#C8852A] text-lg mt-0.5">01</span>
+          <div>
+            <p class="font-display tracking-wider text-sm text-[#F5F0E8] mb-1">SHORT TERM</p>
+            <p class="font-serif text-[#F5F0E8]/60 text-base font-light">Land a meaningful internship before graduation — one where I actually ship something real.</p>
+          </div>
+        </div>
+        <div class="reveal flex items-start gap-4 p-5 bg-white/5 border border-white/10">
+          <span class="font-display text-[#C8852A] text-lg mt-0.5">02</span>
+          <div>
+            <p class="font-display tracking-wider text-sm text-[#F5F0E8] mb-1">CAREER</p>
+            <p class="font-serif text-[#F5F0E8]/60 text-base font-light">Become a software engineer who can lead, not just execute. Architecture decisions, team dynamics — all of it.</p>
+          </div>
+        </div>
+        <div class="reveal flex items-start gap-4 p-5 bg-white/5 border border-white/10">
+          <span class="font-display text-[#C8852A] text-lg mt-0.5">03</span>
+          <div>
+            <p class="font-display tracking-wider text-sm text-[#F5F0E8] mb-1">FINANCIAL</p>
+            <p class="font-serif text-[#F5F0E8]/60 text-base font-light">Help my family first. Everything else after. That is the honest order of operations.</p>
+          </div>
+        </div>
+        <div class="reveal flex items-start gap-4 p-5 bg-white/5 border border-white/10">
+          <span class="font-display text-[#C8852A] text-lg mt-0.5">04</span>
+          <div>
+            <p class="font-display tracking-wider text-sm text-[#F5F0E8] mb-1">LONG TERM</p>
+            <p class="font-serif text-[#F5F0E8]/60 text-base font-light">Start something from scratch — a small studio, a product, anything I built with my own hands.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!--  HOBBIES  -->
+<section class="py-28 px-6 max-w-6xl mx-auto">
+  <div class="reveal flex items-end gap-6 mb-16">
+    <div>
+      <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-2">CHAPTER V</p>
+      <h2 class="font-display text-[#F5F0E8] leading-none" style="font-size: clamp(3rem,7vw,5.5rem);">HOW I SPEND TIME</h2>
+    </div>
+  </div>
+
+  <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-px bg-white/10">
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">{ }</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">SIDE PROJECTS</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">/ /</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">JOURNALING</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">[ ]</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">PHOTOGRAPHY</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">--</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">RUNNING</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">##</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">GAMING</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">&amp;&amp;</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">READING</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">~</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">COOKING</p>
+    </div>
+    <div class="bg-[#1A1612] p-8 text-center hover:bg-[#C8852A]/10 transition-colors group">
+      <p class="font-display text-3xl text-[#C8852A]/30 group-hover:text-[#C8852A]/60 transition-colors mb-4">&gt;&gt;</p>
+      <p class="font-display tracking-widest text-sm text-[#F5F0E8] group-hover:text-[#C8852A] transition-colors">MUSIC</p>
+    </div>
+  </div>
+</section>
+
+
+<!--  BUCKET LIST  -->
+<section id="bucket" class="py-28 px-6"
+  style="background: linear-gradient(180deg, #1A1612, #1E1A14);">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="reveal flex items-end gap-6 mb-16">
+      <div>
+        <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-2">CHAPTER VI</p>
+        <h2 class="font-display text-[#F5F0E8] leading-none" style="font-size: clamp(3rem,7vw,5.5rem);">BUCKET LIST</h2>
+      </div>
+      <div class="flex-1 h-px bg-[#F5F0E8]/10 mb-4 hidden md:block"></div>
+    </div>
+
+    <div id="bucket-items" class="reveal grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </div>
+</section>
+
+
+<!--  FOOTER  -->
+<footer class="py-20 px-6 text-center border-t border-white/10">
+  <p class="font-display tracking-[0.4em] text-[#C8852A] text-xs mb-4">THANK YOU FOR STOPPING BY.</p>
+  <h2 class="font-display text-[#F5F0E8] leading-tight mb-6" style="font-size: clamp(2.5rem,6vw,4.5rem);">
+    SEE YOU AROUND.
+  </h2>
+  <p class="font-serif italic text-[#F5F0E8]/50 text-xl max-w-md mx-auto mb-10">
+    This page is a living document. The best version of me is still being made.
+  </p>
+  <div class="flex justify-center gap-8 text-xs tracking-[0.3em] uppercase font-light text-[#F5F0E8]/40">
+    <a href="#hero" class="hover:text-[#C8852A] transition-colors">Back to Top</a>
+    <span class="text-white/20">·</span>
+    <span>2026</span>
+  </div>
+</footer>
+
+
+<script>
+  // Bucket list
+  const items = [
+    "Deploy a project that gets used by strangers who found it on their own",
+    "Contribute a meaningful pull request to a major open source project",
+    "Attend a real tech conference — not just watch it on YouTube",
+    "Backpack across the Visayas with only a carry-on and a laptop",
+    "Read 100 books before turning 25",
+    "Build a personal finance tracker that I actually stick with",
+    "Get good enough at photography to print something worth hanging",
+    "Watch a live game at the Araneta Coliseum — the atmosphere there is different",
+    "Learn enough Japanese to survive two weeks in Tokyo without Google Translate",
+    "Write one long-form essay that people share without knowing who wrote it",
+    "Run a half marathon — slowly, but finishing is the point",
+    "Eat at a Filipino fine dining restaurant and feel like it was worth every peso",
+  ];
+
+  document.getElementById('bucket-items').innerHTML = items.map((text, i) => `
+    <div class="flex items-start gap-5 p-5 border border-white/10 hover:border-[#C8852A]/40 hover:bg-[#C8852A]/5 transition-all group">
+      <div class="flex-1 flex items-center justify-between gap-4">
+        <p class="font-serif text-[#F5F0E8]/80 text-base font-light group-hover:text-[#F5F0E8] transition-colors">${text}</p>
+        <span class="font-display text-xs text-white/20 group-hover:text-[#C8852A]/60 transition-colors shrink-0">${String(i + 1).padStart(2, '0')}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      navbar.style.background = 'rgba(26,22,18,0.92)';
+      navbar.style.backdropFilter = 'blur(12px)';
+      navbar.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+    } else {
+      navbar.style.background = 'transparent';
+      navbar.style.backdropFilter = 'none';
+      navbar.style.borderBottom = 'none';
+    }
+  });
+
+  // Mobile hamburger
+  const hamburger = document.getElementById('hamburger');
+  const menu = document.getElementById('mobile-menu');
+  let open = false;
+  hamburger.addEventListener('click', () => {
+    open = !open;
+    menu.className = `${open ? 'open' : 'closed'} md:hidden bg-[#1A1612]/95 backdrop-blur-sm border-t border-white/10`;
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      open = false;
+      menu.className = 'closed md:hidden bg-[#1A1612]/95 backdrop-blur-sm border-t border-white/10';
+    });
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
